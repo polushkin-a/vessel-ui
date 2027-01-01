@@ -14,7 +14,8 @@ const demo = join(ROOT, 'apps/demo')
 run(...npm('run', 'docs:build'))
 run(...command('expo', 'expo', ['export', '--platform', 'web', '--output-dir', join(out, 'demo')], demo), {
   cwd: demo,
-  env: { ...process.env, DEMO_BASE_URL: base },
+  // From demo/ the site is one folder up: the demo links back to it.
+  env: { ...process.env, DEMO_BASE_URL: base, EXPO_PUBLIC_SITE_URL: '../' },
 })
 if (!existsSync(join(out, 'demo/index.html'))) throw new Error('demo export wrote no index.html')
 console.log(`pages: ${out} (demo at ${base}/)`)

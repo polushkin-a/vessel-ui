@@ -23,6 +23,7 @@ import {
   getTheme,
   Icon,
   injectWebStyles,
+  Link,
   type Palette,
   type Scheme,
   VesselProvider,
@@ -37,6 +38,12 @@ const PAGES = [
   { id: 'controls', label: 'Controls', icon: 'settings' },
   { id: 'icons', label: 'Icons', icon: 'star' },
 ] as const
+/** The docs site this build is published under (scripts/build-pages.mjs); unset for an app on its own. */
+const SITE = process.env.EXPO_PUBLIC_SITE_URL
+const SITE_LINKS = [
+  { label: 'Docs', path: '#/docs/getting-started' },
+  { label: 'Playground', path: '#/#playground' },
+]
 type PageId = (typeof PAGES)[number]['id']
 /** `?page=<id>` (web) opens that page. */
 const pageFromUrl = (): PageId => {
@@ -138,6 +145,15 @@ function Demo() {
               </View>
               <Text style={{ fontFamily: FONT.uiExtra, fontSize: 18, fontWeight: '800', color: t.on }}>VesselUI</Text>
             </View>
+            {SITE ? (
+              <View style={{ flexDirection: 'row', gap: 20, paddingHorizontal: 14 }}>
+                {SITE_LINKS.map((l) => (
+                  <Link key={l.label} href={SITE + l.path} size={14.5} underline="hover" style={{ lineHeight: 32 }}>
+                    {l.label}
+                  </Link>
+                ))}
+              </View>
+            ) : null}
             {nav}
             <Pressable
               role="button"

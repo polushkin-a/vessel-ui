@@ -3,14 +3,7 @@
 // tile back; other fingers are ignored. The lifted tile follows the pointer in the top layer (./DragLayer), painted straight to the DOM (no
 // re-render per move); the rest of the layout reflows live as the drop would leave it, and holding past the flip
 // zone's edge turns the page. Every decision is @unspoken/vessel-ui-core, as for the keyboard (./useGridKeyboard).
-import {
-  type CollisionRules,
-  EDGE_DWELL_MS,
-  nextFlipPage,
-  previewMove,
-  sizeLabel,
-  snapMove,
-} from '@unspoken/vessel-ui-core'
+import { type CollisionRules, previewMove, sizeLabel, snapMove } from '@unspoken/vessel-ui-core'
 import { clamp, onApple } from '@unspoken/vessel-ui-core/internal'
 import { useLatest } from '@unspoken/vessel-ui-core/react'
 import {
@@ -23,9 +16,8 @@ import {
 } from 'react'
 import { platform } from '../a11y'
 import type { GridItem } from './types'
+import { useEdgeFlip } from './useEdgeFlip'
 
-// After a held-edge flip, wait before the next one so a tile held at the edge advances one page at a time.
-const FLIP_COOLDOWN_MS = 500
 // Press-and-hold this long (or move 5px) to pick a tile up; a shorter click selects it.
 const HOLD_MS = 500
 // A finger holds a little less: before the browser takes the press for a long one of its own.
@@ -106,16 +98,20 @@ export function useGridDrag<T extends GridItem>({
     dx: number
     dy: number
   }>(null)
-  const edgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const edgeRef = useRef(0)
   // A press still deciding between a click and a lift: its hold timer and window listeners, dropped on unmount.
   const pressEnd = useRef<(() => void) | null>(null)
   // Latest values for the window listeners / timer callbacks.
   const live = useLatest({ page, maxPage, items, onChange, onPageChange })
+  const { cue, setEdge } = useEdgeFlip({ area: areaRef, flipZone, live })
 
   type Drag = NonNullable<typeof dragRef.current>
   /** Where the lifted tile is, in px of the grid. */
   const spot = (d: Drag) => ({ px: d.x * step + d.dx, py: d.y * step + d.dy })
+
+  // Which way the page has turned under the tile in hand: the tiles of the new one come in from there.
+  const [seen, setSeen] = useState({ page, turn: 0 })
+  if (seen.page !== page) setSeen({ page, turn: Math.sign(page - seen.page) })
+  const turn = dragKey && seen.page === page ? seen.turn : 0
 
   const pageBase = page * rows
   const dragged = dragKey ? items.find((w) => w.key === dragKey) : undefined
@@ -148,31 +144,6 @@ export function useGridDrag<T extends GridItem>({
     }
     const g = ghostTransform()
     if (ghostRef.current && g) ghostRef.current.style.transform = g
-  }
-
-  // ── Edge-dwell → flip (mirrors the native pager's timing) ──
-  const armEdge = (dir: number) => {
-    if (edgeTimer.current) {
-      clearTimeout(edgeTimer.current)
-      edgeTimer.current = null
-    }
-    if (dir === 0) return
-    edgeTimer.current = setTimeout(() => {
-      edgeTimer.current = null
-      const { page: p, maxPage: mp } = live.current
-      const next = nextFlipPage(p, dir, mp)
-      if (next === p) return
-      live.current.onPageChange(next)
-      edgeTimer.current = setTimeout(() => {
-        edgeTimer.current = null
-        if (edgeRef.current === dir) armEdge(dir)
-      }, FLIP_COOLDOWN_MS)
-    }, EDGE_DWELL_MS)
-  }
-  const setEdge = (dir: number) => {
-    if (dir === edgeRef.current) return
-    edgeRef.current = dir
-    armEdge(dir)
   }
 
   // The drop as it stands: snap the live position, then core `previewMove` (the same resolveAndFit the drop
@@ -318,6 +289,7 @@ export function useGridDrag<T extends GridItem>({
     if (!w || w.locked || Math.floor(w.y / rows) !== page) return
     dragRef.current = { key, id, x: w.x, y: w.y - pageBase, cx, cy, dx: 0, dy: 0 }
     lastMoveCell.current = ''
+    setSeen({ page, turn: 0 }) // it was turned before this drag
     setDragKey(w.key)
     onDragActiveChange?.(true, w.key)
     refreshPreview(true)
@@ -346,11 +318,9 @@ export function useGridDrag<T extends GridItem>({
   // A cancelled gesture puts the tile back, and shows the page it is on; a release commits the previewed drop.
   const onUp = (commit: boolean) => {
     unbind()
-    if (edgeTimer.current) clearTimeout(edgeTimer.current)
-    edgeTimer.current = null
+    setEdge(0)
     const d = dragRef.current
     dragRef.current = null
-    edgeRef.current = 0
     setDropState(null)
     setPreview(null)
     setDragKey(null)
@@ -366,12 +336,11 @@ export function useGridDrag<T extends GridItem>({
   }
 
   const handlers = useLatest({ lift, move: onMove, up: onUp })
-  // Unmounting mid-drag: drop the listeners and any pending flip.
+  // Unmounting mid-drag: drop the listeners.
   useEffect(
     () => () => {
       pressEnd.current?.()
       unbind()
-      if (edgeTimer.current) clearTimeout(edgeTimer.current)
     },
     [],
   )
@@ -388,5 +357,18 @@ export function useGridDrag<T extends GridItem>({
 
   /** A tile is pressed or lifted. */
   const busy = () => !!(dragRef.current || pressEnd.current)
-  return { busy, dragKey, dragged, preview, dropState, ghostRef, dragElRef, ghostTransform, screenScale, onPointerDown }
+  return {
+    busy,
+    cue,
+    turn,
+    dragKey,
+    dragged,
+    preview,
+    dropState,
+    ghostRef,
+    dragElRef,
+    ghostTransform,
+    screenScale,
+    onPointerDown,
+  }
 }

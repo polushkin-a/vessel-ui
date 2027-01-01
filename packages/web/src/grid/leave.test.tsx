@@ -49,7 +49,7 @@ const lift = (key: string) => {
 /** Past the right edge until the page turns. */
 const carryOn = () => {
   act(() => void fireEvent.pointerMove(window, { pointerId: 1, clientX: 400, clientY: 10 }))
-  act(() => void vi.advanceTimersByTime(300))
+  act(() => void vi.advanceTimersByTime(700))
 }
 
 describe('a tile carried to another page and not dropped there', () => {

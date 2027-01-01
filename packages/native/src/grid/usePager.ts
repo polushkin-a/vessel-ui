@@ -11,7 +11,7 @@ import {
   withTiming,
 } from 'react-native-reanimated'
 import { Gesture } from 'react-native-gesture-handler'
-import { contentPages, EDGE_DWELL_MS, nextFlipPage } from '@unspoken/vessel-ui-core'
+import { contentPages, EDGE_DWELL_MS, EDGE_PAUSE_MS, nextFlipPage } from '@unspoken/vessel-ui-core'
 import { clamp } from '@unspoken/vessel-ui-core/internal'
 import { useLatest, useStepBack } from '@unspoken/vessel-ui-core/react'
 import type { GridItem } from './types'
@@ -37,7 +37,7 @@ const FLICK = 500 // px/s — a fast flick turns the page however short it was
 
 /**
  * Paging for a `GridView`: which page shows, the swipe between pages, and the edit-mode "hold a dragged tile at
- * the screen edge → fill → pulse → flip" cue. Headless — pass the result to `GridView`, `EdgeCue` and
+ * the screen edge → the glow grows → flip → rest" cue. Headless — pass the result to `GridView`, `EdgeCue` and
  * `PageDots`, which can sit anywhere in your layout.
  */
 export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, landscape, editing }: PagerConfig<T>) {
@@ -59,24 +59,38 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
   const [edgeSide, setEdgeSide] = useState<number>(0)
   const edgeProgress = useSharedValue(0)
 
-  const flipDuringDrag = (dir: number): boolean => {
+  // The edge the tile is at by now. What the UI thread reports of an animation may come after the tile has moved on.
+  const edge = useRef(0)
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(rest.current), [])
+
+  const turned = (dir: number) => {
     const { page: p, maxPage } = flipRef.current
     const next = nextFlipPage(p, dir, maxPage)
-    if (next === p) return false
-    setPage(next)
-    return true
+    return next === p ? null : next
+  }
+  const hideCue = () => {
+    if (edge.current === 0) setEdgeSide(0)
+  }
+  const fadeCue = () => {
+    edgeProgress.value = withTiming(0, { duration: 200 }, (fin) => {
+      if (fin) runOnJS(hideCue)()
+    })
   }
 
   const afterDwell = (dir: number) => {
-    if (flipDuringDrag(dir)) armEdgeFill(dir)
-    else {
-      setEdgeSide(0)
-      edgeProgress.value = 0
-    }
+    if (edge.current !== dir) return
+    fadeCue()
+    const next = turned(dir)
+    if (next === null) return
+    setPage(next)
+    rest.current = setTimeout(() => armEdge(dir), EDGE_PAUSE_MS)
   }
 
-  const armEdgeFill = (dir: number) => {
-    edgeProgress.value = 0
+  /** No glow where there is no page to turn to. */
+  const armEdge = (dir: number) => {
+    if (turned(dir) === null) return fadeCue()
+    setEdgeSide(dir)
     edgeProgress.value = withTiming(1, { ...ALWAYS, duration: EDGE_DWELL_MS, easing: Easing.linear }, (fin) => {
       if (fin) runOnJS(afterDwell)(dir)
     })
@@ -84,10 +98,11 @@ export function usePager<T extends GridItem>({ items, rows, stride: strideOpt, l
 
   /** A dragged tile entered (-1 / 1) or left (0) a screen edge. */
   const onEdge = (dir: number) => {
+    edge.current = dir
+    clearTimeout(rest.current)
     cancelAnimation(edgeProgress)
-    setEdgeSide(dir)
-    if (dir !== 0) armEdgeFill(dir)
-    else edgeProgress.value = withTiming(0, { duration: 150 })
+    if (dir === 0) fadeCue()
+    else armEdge(dir)
   }
 
   // Pages lie on a strip, one screen apart (like a phone's home screens); `offset` is the strip's scroll

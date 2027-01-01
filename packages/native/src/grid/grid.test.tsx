@@ -1,7 +1,15 @@
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { AccessibilityInfo, I18nManager, Text } from 'react-native'
-import { describe, expect, it, vi } from 'vitest'
-import { type CollisionRules, EDGE_DWELL_MS, gapFor, getTheme, LABELS, type LabelsOf } from '@unspoken/vessel-ui-core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  type CollisionRules,
+  EDGE_DWELL_MS,
+  EDGE_PAUSE_MS,
+  gapFor,
+  getTheme,
+  LABELS,
+  type LabelsOf,
+} from '@unspoken/vessel-ui-core'
 import { EdgeCue } from './EdgeCue'
 import { GridView } from './GridView'
 import { DraggableTile } from './DraggableTile'
@@ -121,7 +129,7 @@ describe('usePager', () => {
     )
     act(() => r.result.current.goToPage(2))
     act(() => r.result.current.setDraggingKey('a'))
-    timing.finish = 2 // the fill, then the arrow's pulse
+    timing.finish = 1
     act(() => r.result.current.onEdge(1)) // held at the edge until the cue fills: flips onto the fresh page 3
     expect(r.result.current.page).toBe(3)
     act(() => r.result.current.setDraggingKey(null)) // let go; the host hasn't answered yet
@@ -237,6 +245,9 @@ describe('usePager', () => {
     const cue = render(<EdgeCue t={t} pager={r.result.current} />)
     expect(cue.container.innerHTML).not.toBe('')
     cue.unmount()
+    act(() => r.result.current.onEdge(0))
+    expect(r.result.current.edgeSide).toBe(1) // it fades first
+    timing.finish = 1
     act(() => r.result.current.onEdge(0))
     expect(r.result.current.edgeSide).toBe(0)
     expect(render(<EdgeCue t={t} pager={r.result.current} />).container.innerHTML).toBe('')
@@ -367,14 +378,13 @@ describe('GridView', () => {
     const glow = (primary: string) =>
       [...render(<EdgeCue t={{ ...t, primary }} pager={pager} />).container.querySelectorAll('stop')].map((s) => [
         s.getAttribute('stop-color'),
-        Number(s.getAttribute('stop-opacity')).toFixed(1),
+        Number(s.getAttribute('stop-opacity')).toFixed(2),
       ])
     // a phone takes no opacity from the colour of a stop, so it stands apart from it
-    expect(glow('rgb(120, 90, 255)')).toEqual([
-      ['rgba(120, 90, 255, 1)', '0.5'],
-      ['rgba(120, 90, 255, 1)', '0.0'],
-    ])
-    expect(glow('#abc')[1]).toEqual(['rgba(170, 187, 204, 1)', '0.0'])
+    expect(glow('rgb(120, 90, 255)')).toEqual(
+      ['0.32', '0.18', '0.08', '0.02', '0.00'].map((o) => ['rgba(120, 90, 255, 1)', o]),
+    )
+    expect(glow('#abc').at(-1)).toEqual(['rgba(170, 187, 204, 1)', '0.00'])
   })
 })
 
@@ -505,6 +515,54 @@ describe('GridView gestures', () => {
     expect(slot().style.left).toBe('400px')
     rerender(<Turn landscape />)
     expect(slot().style.top).toBe('400px')
+  })
+})
+
+describe('a tile held at the edge', () => {
+  const held = () => {
+    const r = renderHook(() => usePager({ items, rows: 4, landscape: false, editing: true, stride: 400 }))
+    act(() => r.result.current.setDraggingKey('a'))
+    return r
+  }
+  const edge = (r: ReturnType<typeof held>, dir: number, finish = 0) => {
+    timing.finish = finish
+    act(() => r.result.current.onEdge(dir))
+  }
+  /** How long the glow is to grow: one entry per wait. */
+  const waits = () => timing.last.filter((c) => (c as { duration: number }).duration === EDGE_DWELL_MS).length
+
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => void vi.useRealTimers())
+
+  it('the new page rests before the glow grows anew', () => {
+    const r = held()
+    timing.last.length = 0
+    edge(r, 1, 1)
+    expect([r.result.current.page, waits()]).toEqual([1, 1])
+    act(() => void vi.advanceTimersByTime(EDGE_PAUSE_MS - 1))
+    expect(waits()).toBe(1)
+    act(() => void vi.advanceTimersByTime(1))
+    expect(waits()).toBe(2)
+  })
+
+  it('no second page once the tile has moved on, or the grid is gone', () => {
+    const r = held()
+    timing.last.length = 0
+    edge(r, 1, 1)
+    edge(r, 0)
+    act(() => void vi.advanceTimersByTime(5000))
+    expect([r.result.current.page, waits()]).toEqual([1, 1])
+    edge(r, 1, 1)
+    r.unmount()
+    vi.advanceTimersByTime(5000)
+    expect(waits()).toBe(2)
+  })
+
+  it('no glow where there is no page to turn to', () => {
+    const r = held()
+    timing.last.length = 0
+    edge(r, -1)
+    expect([r.result.current.edgeSide, waits()]).toEqual([0, 0])
   })
 })
 
