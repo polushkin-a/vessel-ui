@@ -94,6 +94,62 @@
     pointer-events: none;
     transition: transform 0.12s ease-out;
   }
+  /* The glow at the edge a tile is held at (./useEdgeFlip): it grows until the page turns, then fades. */
+  .vsl-grid-canvas__cue {
+    position: absolute;
+    inset: 0;
+    z-index: 13;
+    pointer-events: none;
+    border-radius: var(--vsl-tile-radius, calc(24px * var(--vsl-radius-scale, 1)));
+    background: linear-gradient(
+      var(--_to),
+      color-mix(in srgb, var(--vsl-primary) 32%, transparent),
+      color-mix(in srgb, var(--vsl-primary) 18%, transparent) 18px,
+      color-mix(in srgb, var(--vsl-primary) 8%, transparent) 36px,
+      color-mix(in srgb, var(--vsl-primary) 2%, transparent) 54px,
+      transparent 72px
+    );
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+  }
+  .vsl-grid-canvas__cue[data-on] {
+    opacity: 1;
+    transition: opacity var(--_dwell) linear;
+  }
+  .vsl-grid-canvas__cue[data-side="left"] {
+    --_to: to right;
+  }
+  .vsl-grid-canvas__cue[data-side="right"] {
+    --_to: to left;
+  }
+  .vsl-grid-canvas__cue[data-side="top"] {
+    --_to: to bottom;
+  }
+  .vsl-grid-canvas__cue[data-side="bottom"] {
+    --_to: to top;
+  }
+  /* The page turned under a drag: the tiles of the new one come in from that side. */
+  .vsl-grid-canvas[data-turn] > .vsl-grid-canvas__tile {
+    animation: vslGridTurn 0.36s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  .vsl-grid-canvas[data-turn="left"] {
+    --_from: -48px 0;
+  }
+  .vsl-grid-canvas[data-turn="right"] {
+    --_from: 48px 0;
+  }
+  .vsl-grid-canvas[data-turn="top"] {
+    --_from: 0 -48px;
+  }
+  .vsl-grid-canvas[data-turn="bottom"] {
+    --_from: 0 48px;
+  }
+  @keyframes vslGridTurn {
+    from {
+      translate: var(--_from);
+      opacity: 0;
+    }
+  }
 
   /* The layer of the dragged tile (./DragLayer): a popover without the browser's own popover box. */
   .vsl-grid-drag {

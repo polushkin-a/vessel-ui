@@ -68,7 +68,10 @@ export const DEFAULT_ROWS = 8
  * How long a dragged tile must dwell at a screen/frame edge before the page flips (ms). Shared so the
  * cross-page-flip timing — and the edge cue animation that fills over it — is identical on both clients.
  */
-export const EDGE_DWELL_MS = 200
+export const EDGE_DWELL_MS = 600
+
+/** After such a flip, how long the new page rests before a tile that is still held there begins to dwell anew (ms). */
+export const EDGE_PAUSE_MS = 500
 
 /** How many whole `cell`-sized cells (with `gap` between) fit into `dim` px. At least 1. */
 export function fitCount(dim: number, cell: number, gap: number = gapFor(cell)): number {

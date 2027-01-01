@@ -17,6 +17,7 @@ import {
 import { clamp } from '@unspoken/vessel-ui-core/internal'
 import { DropGhost } from '../chrome'
 import { DragLayer } from './DragLayer'
+import { EdgeCue } from './EdgeCue'
 import { GridLayer } from './GridLayer'
 import { boxVars, GridTile, type ResizeEdge, TileContent } from './GridTile'
 import { type NativeProps, rootProps, type StyleProps, useMergedRef } from '../system'
@@ -77,8 +78,8 @@ export interface GridCanvasProps<T extends GridItem> extends CanvasStyle, Canvas
   /** Draws a tile's content. A tile is drawn again when its item, its state or its size changes, and all of them when
    * this function does: keep it stable (`useCallback`) if the grid's parent renders often. */
   renderTile: (item: T, state: TileRenderState) => ReactNode
-  /** The element a drag must leave to flip pages (e.g. a phone-frame preview around the grid). Defaults to the
-   * canvas itself. */
+  /** The element a drag must leave to flip pages (e.g. a phone-frame preview around the grid); a glow grows at its
+   * edge until the page flips. Defaults to the canvas itself. */
   flipZone?: () => Element | null
   /** Draw the cell guides (default true). */
   guides?: boolean
@@ -255,6 +256,7 @@ export function GridCanvas<T extends GridItem>({
       ref={rootRef}
       className={className}
       style={style}
+      data-turn={TURNS[drag.turn * (vertical ? 2 : 1)]}
       onPointerLeave={(e) => {
         rest.onPointerLeave?.(e)
         setDropCell(null)
@@ -363,6 +365,7 @@ export function GridCanvas<T extends GridItem>({
         )
       })}
 
+      {maxPage > 0 ? <EdgeCue cue={drag.cue} vertical={vertical} /> : null}
       {dragged ? (
         <>
           <div
@@ -391,3 +394,5 @@ export function GridCanvas<T extends GridItem>({
 }
 // Only a tile that shows its pads needs them worked out: each edge asks the rules twice.
 const NO_EDGES: ResizeEdge[] = []
+/** Where the tiles of a new page come from under a drag. */
+const TURNS: Record<number, string> = { [-2]: 'top', [-1]: 'left', 1: 'right', 2: 'bottom' }

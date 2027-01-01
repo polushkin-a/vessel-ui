@@ -226,12 +226,14 @@ describe('a drag held past an edge', () => {
     render(<Grid start={start} defaultPage={1} maxPage={3} />)
     lift('a')
     to(400)
-    wait(150)
+    wait(550)
     expect(pages()).toEqual([])
     wait(50)
     expect(pages()).toEqual([2])
-    wait(650)
+    wait(1050) // the rest, and the wait anew
     expect(pages()).toEqual([2])
+    wait(50)
+    expect(pages()).toEqual([2, 3])
     wait(5000)
     expect(pages()).toEqual([2, 3])
   })
@@ -250,12 +252,12 @@ describe('a drag held past an edge', () => {
     render(<Grid start={start} defaultPage={1} maxPage={3} />)
     lift('a')
     to(400)
-    wait(150)
+    wait(550)
     to(100)
     wait(5000)
     expect(pages()).toEqual([])
     to(400)
-    wait(300)
+    wait(700)
     to(100) // in the pause after a page
     wait(5000)
     expect(pages()).toEqual([2])
@@ -268,9 +270,9 @@ describe('a drag held past an edge', () => {
     wait(5000)
     expect(pages()).toEqual([])
     to(10, 200)
-    wait(300)
+    wait(700)
     to(10, -20)
-    wait(300 + 500)
+    wait(700)
     expect(pages().slice(0, 2)).toEqual([2, 1])
   })
 
@@ -283,8 +285,86 @@ describe('a drag held past an edge', () => {
     wait(5000)
     expect(pages()).toEqual([])
     to(520)
-    wait(300)
+    wait(700)
     expect(pages()).toEqual([2])
+  })
+
+  const cue = () => {
+    const el = document.querySelector<HTMLElement>('.vsl-grid-canvas__cue')
+    return el && `${el.dataset.side} ${el.dataset.on === '' ? 'on' : 'off'}`
+  }
+
+  it('glows at that edge while it waits, rests after a page, and not where there is none to turn to', () => {
+    render(<Grid start={start} defaultPage={1} maxPage={2} />)
+    lift('a')
+    expect(cue()).toMatch(/off$/)
+    to(400)
+    expect(cue()).toBe('right on')
+    wait(600)
+    expect([pages(), cue()]).toEqual([[2], 'right off'])
+    wait(450)
+    expect(cue()).toBe('right off')
+    wait(5000) // the last one
+    expect([pages(), cue()]).toEqual([[2], 'right off'])
+    to(-20)
+    expect(cue()).toBe('left on')
+    to(100)
+    expect(cue()).toBe('left off')
+    to(-20)
+    up()
+    expect(cue()).toBe('left off')
+  })
+
+  it('glows inside the borders of the element that is given for it, in the scale of the grid', () => {
+    const frame = document.createElement('div')
+    frame.style.borderRadius = '36px'
+    document.body.append(frame)
+    frame.getBoundingClientRect = () => new DOMRect(-20, -30, 232, 432)
+    for (const [k, v] of Object.entries({
+      offsetWidth: 464,
+      clientLeft: 8,
+      clientTop: 8,
+      clientWidth: 448,
+      clientHeight: 848,
+    }))
+      Object.defineProperty(frame, k, { value: v })
+    render(<Grid start={start} defaultPage={1} flipZone={() => frame} />)
+    const grid = area()
+    grid.getBoundingClientRect = () => new DOMRect(0, 0, 100, 100)
+    Object.defineProperty(grid, 'offsetWidth', { value: 200 }) // both at half their size
+    lift('a')
+    to(400)
+    const glow = document.querySelector('.vsl-grid-canvas__cue') as HTMLElement
+    const { left, top, width, height, borderRadius } = glow.style
+    expect([left, top, width, height, borderRadius]).toEqual(['-32px', '-52px', '448px', '848px', '28px'])
+    expect([glow.style.right, glow.style.bottom]).toEqual(['auto', 'auto']) // else `left` gives way to them in RTL
+    up()
+    expect(glow.style.width).toBe('448px') // while it fades
+    wait(200)
+    expect(glow.style.width).toBe('') // the frame may be a smaller one by now
+    frame.remove()
+  })
+
+  it('has no glow where there is one page only', () => {
+    render(<Grid start={[at('a', 0, 0)]} maxPage={0} />)
+    expect(cue()).toBeNull()
+  })
+
+  it('brings the tiles of the new page in from that side, until the drop', () => {
+    render(<Grid start={start} page={0} maxPage={3} />)
+    const turn = () => area().dataset.turn
+    give({ page: 1 }) // turned by something else, with no tile in hand
+    lift('a')
+    expect(turn()).toBeUndefined()
+    give({ page: undefined })
+    to(400)
+    wait(600)
+    expect(turn()).toBe('right')
+    to(-20)
+    wait(600)
+    expect(turn()).toBe('left')
+    up()
+    expect(turn()).toBeUndefined()
   })
 
   it('no more once the grid is gone', () => {

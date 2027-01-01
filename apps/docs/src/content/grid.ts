@@ -73,7 +73,7 @@ function Demo() {
       },
       {
         title: 'Pages',
-        text: 'A page is `rows` rows tall, and a tile sits on page `floor(y / rows)`. Hold a dragged tile past the left or right edge to turn the page; there is always one empty page after the last, and `maxPage` sets another limit. The grid keeps the page itself (`defaultPage`); give it `page` and `onPageChange` when something outside turns it too, such as `PageDots`.',
+        text: 'A page is `rows` rows tall, and a tile sits on page `floor(y / rows)`. Hold a dragged tile past the left or right edge: a glow grows there, then the page turns. There is always one empty page after the last, and `maxPage` sets another limit. The grid keeps the page itself (`defaultPage`); give it `page` and `onPageChange` when something outside turns it too, such as `PageDots`.',
         code: `${TILE}
 
 function Demo() {
@@ -154,7 +154,7 @@ function Demo() {
     demos: [
       {
         title: 'Basics',
-        text: '`usePager` holds the page and goes to `GridView`, `EdgeCue` (the glow while a tile waits at the edge) and `PageDots`, which you place yourself. `onCommit` gets one move or resize: resolve it with core `previewMove`, or ask your backend and return false to refuse. Keep `renderTile` stable with `useCallback` if the parent renders often: then only the tiles that changed are drawn again. The demo app has it running.',
+        text: '`usePager` holds the page and goes to `GridView`, `EdgeCue` (the glow that grows while a tile waits at the edge of the view it is in) and `PageDots`, which you place yourself. `onCommit` gets one move or resize: resolve it with core `previewMove`, or ask your backend and return false to refuse. Keep `renderTile` stable with `useCallback` if the parent renders often: then only the tiles that changed are drawn again. The demo app has it running.',
         code: `import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { previewMove } from '@unspoken/vessel-ui-core'

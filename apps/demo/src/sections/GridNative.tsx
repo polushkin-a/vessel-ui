@@ -98,8 +98,8 @@ export function GridNative({ t, s }: { t: Theme; s: GridSettings }) {
             overflow: 'hidden',
           }}
         >
+          <EdgeCue t={t} pager={pager} />
           <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-            <EdgeCue t={t} pager={pager} />
             <GridView
               t={t}
               items={items}

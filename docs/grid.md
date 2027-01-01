@@ -44,7 +44,8 @@ function Board({ t, editing }) {
 ```
 
 More: `onFeedback` (haptics), `onLongPressEmpty` (start editing), `busy` (an edit is on its way: the grid waits), and
-`<EdgeCue t={t} pager={pager} />`, a glow at the edge that is about to flip the page.
+`<EdgeCue t={t} pager={pager} />`, a glow that grows at the edge until the page flips. It stands at the edges of its
+parent: put it straight into the view that clips the pages, outside that view's padding.
 
 View mode: swipe between pages, tap / hold a tile. Edit mode: wiggle, ✕, long press to drag (the tile lifts over a
 green ghost; at the screen edge the page flips), tap to select, drag a pad on an edge to resize in whole cells.
@@ -147,7 +148,7 @@ Pure functions of `@unspoken/vessel-ui-core`, for a screen or a server of your o
 | `findSlot`, `nearestFreeSlot`, `compact`, `refitLayout`       | the first free slot, the nearest one, "gravity", re-layout for a new grid shape                                                                                           |
 | `pagesUsed`, `contentPages`, `pageOf`, `nextFlipPage`         | pages                                                                                                                                                                     |
 | `fitCount`, `spanPx`, `maxCellFor`, `gridDims`, `rotateFrame` | cell geometry for the screen, rotation                                                                                                                                    |
-| `EDGE_DWELL_MS`                                               | how long to hold a tile at the edge before the page flips                                                                                                                 |
+| `EDGE_DWELL_MS`, `EDGE_PAUSE_MS`                              | how long to hold a tile at the edge before the page flips, and how long the new page rests before the next wait                                                           |
 
 ## Tile states
 

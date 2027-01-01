@@ -19,8 +19,8 @@ export function Gradient({
   to: keyof typeof LINE
   /** Opaque colours, evenly apart: on a phone a stop takes its opacity from `fade` alone. */
   colors: string[]
-  /** The opacity of the first and of the last colour. Default: opaque. */
-  fade?: [number, number]
+  /** The opacity of each colour. Default: opaque. */
+  fade?: number[]
 }) {
   // On the web an id counts for the whole page, and React's own has characters that `url(#…)` can't hold.
   const id = `vsl-gradient-${useId().replace(/\W/g, '')}`
@@ -35,7 +35,7 @@ export function Gradient({
               key={i}
               offset={`${(i / last) * 100}%`}
               stopColor={c}
-              stopOpacity={fade ? fade[0] + ((fade[1] - fade[0]) * i) / last : 1}
+              stopOpacity={fade?.[i] ?? 1}
             />
           ))}
         </LinearGradient>

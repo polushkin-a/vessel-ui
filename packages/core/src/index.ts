@@ -40,6 +40,7 @@ export {
   DEFAULT_ROWS,
   type DeviceFrame,
   EDGE_DWELL_MS,
+  EDGE_PAUSE_MS,
   fitCount,
   gapFor,
   GRID_GAP,
