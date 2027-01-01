@@ -1,0 +1,95 @@
+/* Tabs — a pill track; the selected tab lifts to --vsl-s1, with an optional count badge. */
+@layer vessel {
+  .vsl-tabs {
+    height: var(--vsl-tabs-height, calc(36px * var(--vsl-scale, 1)));
+    box-sizing: border-box;
+    padding: calc(3px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-tabs-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-tabs-bg, var(--vsl-s2));
+    /* Longer than its place: it scrolls sideways, not the page. */
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(2px * var(--vsl-scale, 1));
+  }
+  .vsl-tabs[data-full-width] {
+    display: flex;
+  }
+  .vsl-tabs__tab {
+    height: 100%;
+    box-sizing: border-box;
+    flex: none;
+    justify-content: center;
+    padding: 0 calc(14px * var(--vsl-scale, 1));
+    border: none;
+    border-radius: var(
+      --vsl-tab-radius,
+      var(--vsl-tabs-radius, calc(15px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)))
+    );
+    display: flex;
+    align-items: center;
+    gap: calc(6px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-tabs-font-size, calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    color: var(--vsl-on-var);
+    transition: background-color 0.23s var(--vsl-fx);
+  }
+  .vsl-tabs__tab:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: -2px;
+  }
+  .vsl-tabs__tab:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .vsl-tabs[data-full-width] .vsl-tabs__tab {
+    flex: 1 0 0;
+    min-width: max-content;
+  }
+  .vsl-tabs__tab[data-selected] {
+    background: var(--vsl-tabs-selected, var(--vsl-s1));
+    color: var(--vsl-on);
+  }
+  @media (hover: hover) {
+    .vsl-tabs__tab:not(:disabled):hover {
+      color: var(--vsl-on);
+    }
+  }
+  .vsl-tabs__badge {
+    font-family: var(--vsl-font-mono);
+    height: calc(18px * var(--vsl-scale, 1));
+    min-width: calc(18px * var(--vsl-scale, 1));
+    box-sizing: border-box;
+    padding: 0 calc(5px * var(--vsl-scale, 1));
+    border-radius: calc(9px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    background: var(--vsl-crit);
+    color: var(--vsl-on-status);
+    font-size: var(--vsl-badge-font-size, calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  @media (forced-colors: active) {
+    .vsl-tabs {
+      border: 1px solid CanvasText;
+    }
+    .vsl-tabs__tab[data-selected] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  .vsl-tab-panel:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+    border-radius: calc(6px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+  }
+}

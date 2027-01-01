@@ -1,0 +1,85 @@
+/* IconGrid — square cells; rest r12 → selected r14 (--vsl-pc + 2px --vsl-primary ring); an optional dashed upload
+   cell. */
+@layer vessel {
+  .vsl-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--vsl-icon-grid-columns, 6), minmax(0, 1fr));
+    gap: var(--vsl-icon-grid-gap, calc(8px * var(--vsl-scale, 1)));
+  }
+  .vsl-icon-grid__cell {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: var(--vsl-icon-cell-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-s2);
+    color: var(--vsl-on);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition:
+      border-radius 0.23s var(--vsl-sp-fast, ease),
+      background-color 0.15s var(--vsl-fx, ease);
+  }
+  .vsl-icon-grid__cell:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  .vsl-icon-grid__cell:disabled {
+    opacity: 0.4;
+    color: var(--vsl-on-var);
+    cursor: default;
+  }
+  .vsl-icon-grid__cell[data-selected] {
+    border-radius: var(--vsl-icon-cell-radius-selected, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-pc);
+    box-shadow: inset 0 0 0 2px var(--vsl-primary);
+    color: var(--vsl-on-pc);
+  }
+  @media (hover: hover) {
+    .vsl-icon-grid__cell:not([data-selected], :disabled):hover {
+      background: var(--vsl-s3);
+    }
+  }
+  .vsl-icon-grid__icon {
+    width: var(--vsl-icon-grid-glyph, calc(22px * var(--vsl-scale, 1)));
+    height: var(--vsl-icon-grid-glyph, calc(22px * var(--vsl-scale, 1)));
+  }
+  .vsl-icon-grid__image {
+    width: calc(30px * var(--vsl-scale, 1));
+    height: calc(30px * var(--vsl-scale, 1));
+    object-fit: contain;
+    border-radius: calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+  }
+  .vsl-icon-grid__upload {
+    aspect-ratio: 1;
+    border: 1.5px dashed var(--vsl-outline);
+    border-radius: var(--vsl-icon-cell-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: transparent;
+    color: var(--vsl-on-var);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .vsl-icon-grid__upload:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .vsl-icon-grid__upload:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .vsl-icon-grid__upload:not(:disabled):hover {
+      border-color: var(--vsl-primary);
+      color: var(--vsl-on);
+    }
+  }
+  @media (forced-colors: active) {
+    .vsl-icon-grid__cell {
+      border: 1px solid ButtonText;
+    }
+    .vsl-icon-grid__cell[data-selected] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

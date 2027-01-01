@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # release.yml runs all of it before it publishes.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The build's tools count too: they run here and on every computer the repository is on. Moderate advisories go
+      # through Dependabot.
+      - run: npm audit --audit-level=high
+      - run: npm run typecheck
+      # The examples of the docs are strings and Markdown: every prop and export they name must exist.
+      - run: npm run check:examples
+      # Warnings fail too: a clean lint is the bar, not "only errors".
+      - run: npx biome check --error-on-warnings .
+      # The 400-line cap over every tracked file (the pre-commit hook only sees staged ones).
+      - run: npm run check:size
+      # The suite, and 100% coverage on the pure engine (@unspoken/vessel-ui-core) — thresholds in vitest.config.ts.
+      - run: npm run test:coverage
+      # What npm would get: built, packed, and used from a small app (types, Vite, Node).
+      - run: npm run build && npm run build:check
+      # The committed CSS sheet and icon set are what their generators write.
+      - run: npm run css && npm run icons && git diff --exit-code
+  # The repository on Windows: other paths, other line ends, and npm is a batch file there.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Each a step of its own: PowerShell only stops at the last command of a line of several.
+      - run: npm run typecheck
+      - run: npx biome check --error-on-warnings .
+      - run: npm run check:examples
+      - run: npm run css
+      - run: npm run icons
+      - run: git diff --exit-code
+      - run: npm run test
+      - run: npm run build
+      - run: npm run build:check
+      - run: npm run docs:build
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The docs site and the demo app build on every PR, so a broken page shows up before main (docs.yml only deploys).
+      - run: npm run pages:build
+        env:
+          DEMO_BASE_URL: /demo
+      # The demo for iOS and Android: Metro finds every module and Hermes compiles the code. It is not a build of the
+      # native projects, and nothing runs: a device check is still by hand.
+      - run: npm run export:native --workspace @unspoken/vessel-ui-demo
+      # Every page of the site and the demo through axe: names, roles, contrast, both schemes. Then the same pages in
+      # the engines of Firefox and Safari.
+      - run: npx playwright install --with-deps
+      - run: node scripts/visual/axe.mjs
+      - run: BROWSER=firefox node scripts/visual/axe.mjs
+      - run: BROWSER=webkit node scripts/visual/axe.mjs
+      # Touch, scroll, Esc and what lies over a dialog: real gestures in Chromium.
+      - run: node scripts/visual/gestures.mjs
+      # The React Native grid in the demo, with the real gesture-handler and reanimated.
+      - run: node scripts/visual/native-gestures.mjs
+  # The demo before and after a pull request, pixel by pixel. A change of looks is often what the pull request is for,
+  # so it doesn't fail: it shows up as a warning, with strips (before | after | diff) to download.
+  visual:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      # The merge of the pull request; its first parent is the branch it goes into.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run export:web --workspace apps/demo
+      # By its folder: the package may have another name there.
+      - name: Export the demo of the base branch
+        run: |
+          git worktree add "$RUNNER_TEMP/base" HEAD^1
+          cd "$RUNNER_TEMP/base"
+          npm ci
+          npm run export:web --workspace apps/demo
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/visual/shoot.mjs "$RUNNER_TEMP/base/apps/demo/dist" "$RUNNER_TEMP/before"
+      - run: node scripts/visual/shoot.mjs apps/demo/dist "$RUNNER_TEMP/after"
+      - id: compare
+        run: |
+          code=0
+          node scripts/visual/compare.mjs "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" "$RUNNER_TEMP/diff" > "$RUNNER_TEMP/report.txt" || code=$?
+          cat "$RUNNER_TEMP/report.txt"
+          { echo '### Demo screenshots'; echo '```'; cat "$RUNNER_TEMP/report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # 1: some shots differ. Anything else is a failure of the comparison itself.
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+          if [ "$code" -eq 1 ]; then
+            echo "::warning title=The demo looks different::See the summary of this run, and the strips in its artifact visual-diff."
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.compare.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diff
+          path: ${{ runner.temp }}/diff/*.png
+          retention-days: 14

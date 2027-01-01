@@ -1,0 +1,111 @@
+/* ListRow — an --vsl-s2 settings row: an icon chip, title / sub, and a trailing chevron / value / slot. */
+@layer vessel {
+  .vsl-list-row {
+    min-height: var(--vsl-row-height, calc(60px * var(--vsl-scale, 1)));
+    box-sizing: border-box;
+    border-radius: var(--vsl-row-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-row-bg, var(--vsl-s2));
+    display: flex;
+    align-items: center;
+    gap: calc(12px * var(--vsl-scale, 1));
+    padding-block: calc(8px * var(--vsl-scale, 1));
+    padding-inline: calc(12px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
+    position: relative;
+    transition:
+      background-color 0.15s var(--vsl-fx),
+      transform 0.36s var(--vsl-sp-fast);
+  }
+  .vsl-list-row[data-action] {
+    cursor: pointer;
+  }
+  .vsl-list-row:has(.vsl-list-row__action:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--vsl-primary);
+  }
+  .vsl-list-row[data-disabled] {
+    cursor: default;
+    opacity: 0.45;
+  }
+  @media (hover: hover) {
+    .vsl-list-row[data-action]:not([data-disabled]):hover {
+      background: var(--vsl-row-bg-hover, var(--vsl-s3));
+    }
+  }
+  /* Only its own action squishes the row, not a control at its end. */
+  .vsl-list-row:not([data-disabled]):has(> .vsl-list-row__action:active) {
+    transform: scale(0.98);
+  }
+  /* The action covers the row; its own box is just the title. */
+  .vsl-list-row__action {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    outline: none;
+    cursor: inherit;
+  }
+  .vsl-list-row__action::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  /* A control in the trailing slot sits above the stretched action. */
+  .vsl-list-row__right {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+  }
+  .vsl-list-row__chip {
+    width: calc(36px * var(--vsl-scale, 1));
+    height: calc(36px * var(--vsl-scale, 1));
+    flex: none;
+    border-radius: var(--vsl-row-chip-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-s3);
+    display: grid;
+    place-items: center;
+  }
+  .vsl-list-row__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+    color: var(--vsl-on);
+  }
+  .vsl-list-row__meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .vsl-list-row__title,
+  .vsl-list-row__sub {
+    display: block;
+  }
+  .vsl-list-row__title {
+    font-size: var(--vsl-row-title-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+    color: var(--vsl-on);
+  }
+  .vsl-list-row__sub {
+    font-size: var(--vsl-helper-font-size, calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
+  }
+  .vsl-list-row__value {
+    font-family: var(--vsl-font-mono);
+    font-size: var(--vsl-row-title-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+    color: var(--vsl-on);
+  }
+  .vsl-list-row__chevron {
+    /* Points the way one reads. */
+    transform: scaleX(var(--vsl-dir, 1));
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+    color: var(--vsl-on-var);
+  }
+  @media (forced-colors: active) {
+    .vsl-list-row {
+      border: 1px solid CanvasText;
+    }
+    .vsl-list-row:has(.vsl-list-row__action:focus-visible) {
+      outline: 2px solid Highlight;
+    }
+  }
+}

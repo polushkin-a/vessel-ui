@@ -1,0 +1,95 @@
+/* FloatingTabBar — a 64·r32 --vsl-s3 pill; the selected tab grows to fit its label and a --vsl-pc indicator slides
+   under it on a spring. Tab widths are measured in px and set per element as --_w / --_x. */
+@layer vessel {
+  .vsl-floating-tab-bar {
+    position: relative;
+    height: calc(64px * var(--vsl-scale, 1));
+    box-sizing: border-box;
+    padding: calc(6px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-floating-tab-bar-radius, calc(32px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-floating-tab-bar-bg, var(--vsl-s3));
+    display: inline-flex;
+    gap: calc(4px * var(--vsl-scale, 1));
+  }
+  .vsl-floating-tab-bar__indicator {
+    position: absolute;
+    top: calc(6px * var(--vsl-scale, 1));
+    inset-inline-start: var(--_x);
+    width: var(--_w);
+    height: calc(52px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-floating-tab-radius, calc(26px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-floating-tab-bar-selected, var(--vsl-pc));
+    transition:
+      inset-inline-start 0.43s var(--vsl-sp-def),
+      width 0.43s var(--vsl-sp-def);
+  }
+  .vsl-floating-tab-bar__tab {
+    position: relative;
+    width: var(--_w);
+    height: calc(52px * var(--vsl-scale, 1));
+    flex: none;
+    box-sizing: border-box;
+    border: none;
+    border-radius: var(--vsl-floating-tab-radius, calc(26px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    /* 56 at rest = 16.5 + 23 icon + 16.5 */
+    padding: 0 calc(16.5px * var(--vsl-scale, 1));
+    overflow: hidden;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(6px * var(--vsl-scale, 1));
+    cursor: pointer;
+    background: transparent;
+    color: var(--vsl-on-var);
+    font-family: var(--vsl-font-ui);
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 700;
+    transition:
+      width 0.43s var(--vsl-sp-def),
+      color 0.23s var(--vsl-fx),
+      background-color 0.15s var(--vsl-fx);
+  }
+  .vsl-floating-tab-bar__tab:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: -2px;
+  }
+  .vsl-floating-tab-bar__tab:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .vsl-floating-tab-bar__tab[data-selected] {
+    padding: 0 calc(18px * var(--vsl-scale, 1));
+    justify-content: flex-start;
+    color: var(--vsl-on-pc);
+  }
+  @media (hover: hover) {
+    .vsl-floating-tab-bar__tab:not([data-selected], :disabled):hover {
+      background: var(--vsl-s2);
+    }
+  }
+  .vsl-floating-tab-bar__glyph {
+    display: grid;
+    flex: none;
+  }
+  .vsl-floating-tab-bar__icon {
+    width: calc(23px * var(--vsl-scale, 1));
+    height: calc(23px * var(--vsl-scale, 1));
+  }
+  .vsl-floating-tab-bar__measure {
+    position: absolute;
+    visibility: hidden;
+    white-space: nowrap;
+    font-family: var(--vsl-font-ui);
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 700;
+  }
+  @media (forced-colors: active) {
+    .vsl-floating-tab-bar__indicator {
+      background: Highlight;
+    }
+    .vsl-floating-tab-bar__tab[data-selected] {
+      color: HighlightText;
+    }
+  }
+}

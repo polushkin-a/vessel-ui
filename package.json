@@ -1,0 +1,81 @@
+{
+  "name": "vessel-ui",
+  "private": true,
+  "description": "VesselUI — controls and a paged drag-and-drop grid for React (DOM) and React Native.",
+  "license": "MIT",
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "demo": "npm run web --workspace @unspoken/vessel-ui-demo",
+    "demo:native": "npm run start --workspace @unspoken/vessel-ui-demo",
+    "docs": "npm run dev --workspace @unspoken/vessel-ui-docs",
+    "docs:build": "npm run build --workspace @unspoken/vessel-ui-docs",
+    "build": "node scripts/build-packages.mjs",
+    "version:set": "node scripts/set-version.mjs",
+    "build:check": "node scripts/check-packages.mjs",
+    "pages:build": "node scripts/build-pages.mjs",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "biome check .",
+    "check:examples": "node scripts/check-examples.mjs",
+    "check:size": "node scripts/check-file-size.mjs --all",
+    "lint:fix": "biome check --write .",
+    "icons": "node packages/core/src/icons/generate.mjs",
+    "css": "node scripts/gen-css.mjs",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mjs,cjs}": [
+      "biome check --write --no-errors-on-unmatched",
+      "node scripts/check-file-size.mjs"
+    ],
+    "*.{json,jsonc,md}": "biome check --write --no-errors-on-unmatched"
+  },
+  "comments": {
+    "@emnapi": "@emnapi/core and @emnapi/runtime are peers of @napi-rs/wasm-runtime (inside vite's rolldown). Named here to keep one version in the lock file: `npm ci` fails when npm drops them from it on another platform.",
+    "react": "ONE React for the whole tree: pinned to the exact version Expo SDK 58 requires (19.3.0). Two copies break hooks.",
+    "overrides": "Security patches for transitive dependencies until upstream catches up: minimatch <11.0.8 (ReDoS, GHSA-g3hv-75wg-m249) in @expo/fingerprint, css-select 5 in react-native-svg's optional css entry (its css-what <8.1.0, GHSA-4x64-245j-54h4, and domutils <=4.0.2, GHSA-42h4-gpjh-8xhf and four more), plist <5.0.1 (GHSA-rwwr-mcmf-whxp) in Expo's config tools.",
+    "yaml": "Named here so Dependabot keeps it in the lock file: it is only an optional dependency of lint-staged and an optional peer of vite, and its lock updates dropped it, which failed `npm ci`."
+  },
+  "dependencies": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@emnapi/core": "2.0.0-beta.2",
+    "@emnapi/runtime": "2.0.0-beta.2",
+    "@iconify-json/material-symbols": "^1.2.103",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@vitest/coverage-v8": "5.1.2",
+    "axe-core": "^4.14.1",
+    "happy-dom": "^21.0.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "playwright": "^1.66.1",
+    "pngjs": "^7.0.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.0",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.12"
+    },
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    },
+    "simple-plist": {
+      "plist": "^5.0.1"
+    }
+  }
+}

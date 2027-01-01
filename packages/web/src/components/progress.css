@@ -1,0 +1,134 @@
+/* Progress, Skeleton, WaveProgress, Loader — a determinate / indeterminate bar, a shimmer block, a flowing wave
+   line and a morphing blob. */
+@layer vessel {
+  .vsl-progress {
+    width: var(--vsl-progress-width, calc(240px * var(--vsl-scale, 1)));
+    max-width: 100%;
+    height: var(--vsl-progress-height, calc(6px * var(--vsl-scale, 1)));
+    border-radius: calc(999px * var(--vsl-radius-scale, 1));
+    background: var(--vsl-progress-track, var(--vsl-track));
+    overflow: hidden;
+    position: relative;
+  }
+  .vsl-progress__fill {
+    height: 100%;
+    width: var(--_pct);
+    border-radius: inherit;
+    background: var(--vsl-progress-color, var(--vsl-primary));
+    transition: width 0.3s var(--vsl-fx, ease);
+  }
+  .vsl-progress__indeterminate {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 35%;
+    border-radius: inherit;
+    background: var(--vsl-progress-color, var(--vsl-primary));
+    animation: vslIndet 1.3s ease-in-out infinite;
+  }
+  @media (forced-colors: active) {
+    .vsl-progress {
+      border: 1px solid CanvasText;
+    }
+    .vsl-progress__fill,
+    .vsl-progress__indeterminate {
+      background: Highlight;
+    }
+  }
+
+  .vsl-skeleton {
+    width: var(--vsl-skeleton-width, 100%);
+    max-width: 100%;
+    flex-shrink: var(--vsl-skeleton-shrink, 1);
+    height: var(--vsl-skeleton-height, calc(16px * var(--vsl-scale, 1)));
+    border-radius: var(--vsl-skeleton-radius, calc(8px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: linear-gradient(90deg, var(--vsl-s2) 25%, var(--vsl-s3) 50%, var(--vsl-s2) 75%);
+    background-size: 200% 100%;
+    animation: vslShimmer 1.3s linear infinite;
+  }
+
+  .vsl-wave-progress {
+    width: var(--vsl-wave-width, calc(150px * var(--vsl-scale, 1)));
+    max-width: 100%;
+    height: calc(10px * var(--vsl-scale, 1));
+    border-radius: calc(999px * var(--vsl-radius-scale, 1));
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0,
+      #000 calc(3px * var(--vsl-scale, 1)),
+      #000 calc(100% - calc(3px * var(--vsl-scale, 1))),
+      transparent
+    );
+  }
+  .vsl-wave-progress__wave {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    width: calc(476px * var(--vsl-scale, 1));
+    height: calc(10px * var(--vsl-scale, 1));
+    animation: vslWave 1.4s linear infinite;
+  }
+  .vsl-wave-progress__line {
+    fill: none;
+    stroke: var(--vsl-wave-color, var(--vsl-primary));
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .vsl-loader {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+  }
+  .vsl-loader__shape {
+    width: var(--vsl-loader-size, calc(20px * var(--vsl-scale, 1)));
+    height: var(--vsl-loader-size, calc(20px * var(--vsl-scale, 1)));
+    fill: var(--vsl-loader-color, var(--vsl-primary));
+    animation: vslLoaderSpin 2.4s infinite;
+  }
+  .vsl-loader__still {
+    display: none;
+  }
+  .vsl-loader[data-container] {
+    width: calc(44px * var(--vsl-scale, 1));
+    height: calc(44px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-loader-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-pc);
+  }
+  .vsl-loader[data-container] .vsl-loader__shape {
+    width: var(--vsl-loader-size, calc(26px * var(--vsl-scale, 1)));
+    height: var(--vsl-loader-size, calc(26px * var(--vsl-scale, 1)));
+  }
+  /* Each morph turns it a third more, easing with the shape: a spin that surges as it changes. */
+  @keyframes vslLoaderSpin {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    33.333% {
+      transform: rotate(150deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    66.667% {
+      transform: rotate(300deg);
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    100% {
+      transform: rotate(450deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vsl-loader__shape {
+      animation: none;
+    }
+    .vsl-loader__morph {
+      display: none;
+    }
+    .vsl-loader__still {
+      display: inline;
+    }
+  }
+}

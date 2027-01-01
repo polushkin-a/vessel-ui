@@ -1,0 +1,245 @@
+/* Button, IconButton, Fab. Press squishes on a spring: corners square off and the button scales down. */
+@layer vessel {
+  .vsl-button {
+    --_h: calc(48px * var(--vsl-scale, 1));
+    --_r: calc(24px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_pr: calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_fs: calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    --_pad: calc(22px * var(--vsl-scale, 1));
+    --_icon: calc(18px * var(--vsl-scale, 1));
+    --_bg: var(--vsl-primary);
+    --_fg: var(--vsl-on-primary);
+    --_edge: 0 0 transparent;
+    height: var(--vsl-button-height, var(--_h));
+    padding: 0 var(--vsl-button-padding-x, var(--_pad));
+    border-radius: var(--vsl-button-radius, var(--_r));
+    font-size: var(--vsl-button-font-size, var(--_fs));
+    box-sizing: border-box;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(8px * var(--vsl-scale, 1));
+    font-family: var(--vsl-button-font-family, var(--vsl-font-ui));
+    font-weight: var(--vsl-button-font-weight, 700);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    background: var(--vsl-button-bg, var(--_bg));
+    color: var(--vsl-button-fg, var(--_fg));
+    box-shadow: var(--_edge);
+    transition:
+      border-radius 0.36s var(--vsl-sp-fast),
+      transform 0.36s var(--vsl-sp-fast),
+      background-color 0.15s var(--vsl-fx),
+      filter 0.15s var(--vsl-fx);
+  }
+  .vsl-button[data-size="medium"] {
+    --_h: calc(40px * var(--vsl-scale, 1));
+    --_r: calc(20px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_pr: calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_fs: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    --_pad: calc(18px * var(--vsl-scale, 1));
+  }
+  .vsl-button[data-size="small"] {
+    --_h: calc(32px * var(--vsl-scale, 1));
+    --_r: calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_pr: calc(10px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    --_fs: calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    --_pad: calc(14px * var(--vsl-scale, 1));
+  }
+  .vsl-button[data-variant="tonal"] {
+    --_bg: var(--vsl-pc);
+    --_fg: var(--vsl-on-pc);
+  }
+  .vsl-button[data-variant="outlined"] {
+    --_bg: transparent;
+    --_fg: var(--vsl-on);
+    --_edge: inset 0 0 0 1.5px var(--vsl-outline);
+  }
+  .vsl-button[data-variant="text"] {
+    --_bg: transparent;
+    --_fg: var(--vsl-primary);
+  }
+  .vsl-button[data-variant="danger"] {
+    --_bg: var(--vsl-crit);
+    --_fg: var(--vsl-on-status);
+  }
+  .vsl-button[data-block] {
+    width: 100%;
+  }
+  .vsl-button:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  .vsl-button:is(:disabled, [data-disabled]) {
+    cursor: default;
+    opacity: 0.55;
+    background: var(--vsl-s2);
+    color: var(--vsl-on-var);
+    box-shadow: none;
+  }
+  .vsl-button[data-variant="text"]:is(:disabled, [data-disabled]) {
+    background: transparent;
+  }
+  /* Loading keeps the variant's colours — it only stops taking clicks. */
+  .vsl-button[aria-busy="true"] {
+    pointer-events: none;
+  }
+  .vsl-button:active:not(:disabled, [data-disabled]) {
+    transform: scale(0.94);
+    border-radius: var(--vsl-button-radius-pressed, var(--_pr));
+  }
+  @media (hover: hover) {
+    .vsl-button:hover:not(:disabled, [data-disabled]) {
+      filter: brightness(1.08);
+    }
+    .vsl-button[data-variant="tonal"]:hover:not(:disabled, [data-disabled]) {
+      filter: brightness(1.1);
+    }
+    .vsl-button[data-variant="outlined"]:hover:not(:disabled, [data-disabled]),
+    .vsl-button[data-variant="text"]:hover:not(:disabled, [data-disabled]) {
+      filter: none;
+      background: var(--vsl-s2);
+    }
+  }
+  .vsl-button[data-variant="outlined"]:active:not(:disabled, [data-disabled]),
+  .vsl-button[data-variant="text"]:active:not(:disabled, [data-disabled]) {
+    background: var(--vsl-s3);
+  }
+  .vsl-button__icon {
+    width: var(--vsl-button-icon-size, var(--_icon));
+    height: var(--vsl-button-icon-size, var(--_icon));
+  }
+  .vsl-button__spinner {
+    width: calc(18px * var(--vsl-scale, 1));
+    height: calc(18px * var(--vsl-scale, 1));
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+  }
+  .vsl-button__spinner-shape {
+    width: calc(13px * var(--vsl-scale, 1));
+    height: calc(13px * var(--vsl-scale, 1));
+    background: currentColor;
+    animation: vslMorphBtn 1.6s var(--vsl-sp-def) infinite;
+  }
+  @media (forced-colors: active) {
+    .vsl-button {
+      border: 1px solid ButtonText;
+    }
+    .vsl-button:is(:disabled, [data-disabled]) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+
+  .vsl-icon-button {
+    --_size: var(--vsl-icon-button-size, calc(48px * var(--vsl-scale, 1)));
+    --_bg: transparent;
+    --_fg: var(--vsl-on-var);
+    width: var(--_size);
+    height: var(--_size);
+    flex: none;
+    border: none;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    text-decoration: none;
+    border-radius: var(--vsl-icon-button-radius, calc(var(--_size) / 2 * var(--vsl-radius-scale, 1)));
+    background: var(--_bg);
+    color: var(--vsl-icon-button-fg, var(--_fg));
+    transition:
+      border-radius 0.36s var(--vsl-sp-fast),
+      transform 0.36s var(--vsl-sp-fast),
+      background-color 0.15s var(--vsl-fx);
+  }
+  .vsl-icon-button[data-tonal] {
+    --_bg: var(--vsl-s2);
+  }
+  .vsl-icon-button[data-selected] {
+    --_bg: var(--vsl-pc);
+    --_fg: var(--vsl-on-pc);
+    border-radius: var(--vsl-icon-button-radius-selected, calc(var(--_size) / 3 * var(--vsl-radius-scale, 1)));
+  }
+  .vsl-icon-button:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  .vsl-icon-button:is(:disabled, [data-disabled]) {
+    cursor: default;
+    opacity: 0.4;
+  }
+  @media (hover: hover) {
+    .vsl-icon-button:hover:not([data-selected], :disabled, [data-disabled]) {
+      --_bg: var(--vsl-s2);
+      --_fg: var(--vsl-on);
+    }
+  }
+  .vsl-icon-button:active:not(:disabled, [data-disabled]) {
+    transform: scale(0.92);
+    border-radius: var(--vsl-icon-button-radius-pressed, calc(var(--_size) * 0.29 * var(--vsl-radius-scale, 1)));
+    --_bg: var(--vsl-s3);
+    --_fg: var(--vsl-on);
+  }
+  .vsl-icon-button__icon {
+    width: var(--vsl-icon-button-glyph, calc(18px * var(--vsl-scale, 1)));
+    height: var(--vsl-icon-button-glyph, calc(18px * var(--vsl-scale, 1)));
+  }
+  @media (forced-colors: active) {
+    .vsl-icon-button[data-selected] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  .vsl-fab {
+    width: var(--vsl-fab-size, calc(56px * var(--vsl-scale, 1)));
+    height: var(--vsl-fab-size, calc(56px * var(--vsl-scale, 1)));
+    flex: none;
+    border: none;
+    border-radius: var(--vsl-fab-radius, calc(18px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-tc);
+    color: var(--vsl-on-tc);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-fab-font-size, calc(15px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    box-shadow: var(--vsl-fab-shadow, none);
+    transition:
+      border-radius 0.36s var(--vsl-sp-fast),
+      transform 0.36s var(--vsl-sp-fast);
+  }
+  .vsl-fab[data-extended] {
+    width: auto;
+    padding: 0 calc(20px * var(--vsl-scale, 1));
+    gap: calc(10px * var(--vsl-scale, 1));
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+  }
+  .vsl-fab:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  .vsl-fab:is(:disabled, [data-disabled]) {
+    cursor: default;
+    opacity: 0.4;
+  }
+  .vsl-fab:active:not(:disabled, [data-disabled]) {
+    transform: scale(0.92);
+    border-radius: var(--vsl-fab-radius-pressed, calc(28px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+  }
+  .vsl-fab__icon {
+    width: var(--vsl-fab-glyph, calc(26px * var(--vsl-scale, 1)));
+    height: var(--vsl-fab-glyph, calc(26px * var(--vsl-scale, 1)));
+  }
+  @media (forced-colors: active) {
+    .vsl-fab {
+      border: 1px solid ButtonText;
+    }
+  }
+}

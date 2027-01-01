@@ -1,0 +1,89 @@
+/* Breadcrumbs — a back square, muted crumbs, the current one bold, a collapsed "…", an "open next ›" link. */
+@layer vessel {
+  .vsl-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: calc(6px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-crumb-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+  }
+  .vsl-breadcrumbs__back {
+    width: calc(32px * var(--vsl-scale, 1));
+    height: calc(32px * var(--vsl-scale, 1));
+    flex: none;
+    border: none;
+    border-radius: calc(50% * var(--vsl-radius-scale, 1));
+    background: var(--vsl-s2);
+    color: var(--vsl-on);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .vsl-breadcrumbs__back:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  .vsl-breadcrumbs__back[aria-disabled="true"] {
+    cursor: default;
+    opacity: 0.4;
+  }
+  .vsl-breadcrumbs__back-icon {
+    /* Points the way one reads. */
+    transform: scaleX(var(--vsl-dir, 1));
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+  }
+  .vsl-breadcrumbs__list {
+    display: contents;
+  }
+  .vsl-breadcrumbs__item {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: calc(6px * var(--vsl-scale, 1));
+  }
+  .vsl-breadcrumbs__crumb {
+    border: none;
+    background: none;
+    padding: 0;
+    font: inherit;
+    /* Room for a finger (WCAG 2.5.8). */
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--vsl-on-var);
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    text-underline-offset: calc(3px * var(--vsl-scale, 1));
+  }
+  .vsl-breadcrumbs__crumb:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+    border-radius: calc(4px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+  }
+  .vsl-breadcrumbs__crumb[aria-current="page"],
+  .vsl-breadcrumbs__crumb[data-ellipsis] {
+    cursor: default;
+  }
+  .vsl-breadcrumbs__crumb[aria-current="page"] {
+    color: var(--vsl-on);
+    font-weight: 700;
+    cursor: default;
+  }
+  .vsl-breadcrumbs__separator {
+    color: var(--vsl-on-var);
+    opacity: 0.6;
+  }
+  @media (hover: hover) {
+    .vsl-breadcrumbs__back:not([aria-disabled="true"]):hover {
+      background: var(--vsl-s3);
+    }
+    :is(button, a).vsl-breadcrumbs__crumb:hover {
+      color: var(--vsl-primary);
+      text-decoration: underline;
+    }
+  }
+}

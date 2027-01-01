@@ -1,0 +1,6 @@
+@layer vessel {
+  .vsl-theme-scope[data-paint] {
+    background: var(--vsl-bg);
+    color: var(--vsl-on);
+  }
+}

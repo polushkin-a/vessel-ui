@@ -1,0 +1,89 @@
+/* Segmented — a --vsl-s2 track; the selected option lifts to --vsl-s1. */
+@layer vessel {
+  .vsl-segmented {
+    --_h: var(--vsl-segmented-height, calc(40px * var(--vsl-scale, 1)));
+    height: var(--_h);
+    box-sizing: border-box;
+    padding: calc(3px * var(--vsl-scale, 1));
+    border-radius: calc(var(--_h) / 2 * var(--vsl-radius-scale, 1));
+    background: var(--vsl-segmented-bg, var(--vsl-s2));
+    /* Longer than its place: it scrolls sideways, not the page. */
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    display: inline-flex;
+    gap: calc(2px * var(--vsl-scale, 1));
+  }
+  /* Icons alone sit in a lower track, as 30×30 squares. */
+  .vsl-segmented[data-icon-only] {
+    --_h: var(--vsl-segmented-height, calc(36px * var(--vsl-scale, 1)));
+  }
+  .vsl-segmented[data-full-width] {
+    display: flex;
+  }
+  .vsl-segmented[data-disabled] {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .vsl-segmented__option {
+    height: 100%;
+    box-sizing: border-box;
+    flex: none;
+    padding: 0 calc(14px * var(--vsl-scale, 1));
+    border: none;
+    border-radius: calc((var(--_h) - calc(6px * var(--vsl-scale, 1))) / 2 * var(--vsl-radius-scale, 1));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(6px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-segmented-font-size, calc(13.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    color: var(--vsl-on-var);
+    transition: background-color 0.23s var(--vsl-fx);
+  }
+  .vsl-segmented__option:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: -2px;
+  }
+  .vsl-segmented__option:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .vsl-segmented[data-full-width] .vsl-segmented__option {
+    flex: 1 0 0;
+    min-width: max-content;
+  }
+  .vsl-segmented__option[data-icon-only] {
+    padding: 0;
+    min-width: calc(30px * var(--vsl-scale, 1));
+  }
+  .vsl-segmented__option[data-selected] {
+    font-weight: 700;
+    background: var(--vsl-segmented-selected, var(--vsl-s1));
+    color: var(--vsl-on);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  }
+  @media (hover: hover) {
+    .vsl-segmented__option:not([data-selected], :disabled):hover {
+      background: var(--vsl-s3);
+    }
+  }
+  .vsl-segmented__icon {
+    width: calc(18px * var(--vsl-scale, 1));
+    height: calc(18px * var(--vsl-scale, 1));
+  }
+  @media (forced-colors: active) {
+    .vsl-segmented {
+      border: 1px solid CanvasText;
+    }
+    .vsl-segmented__option[data-selected] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

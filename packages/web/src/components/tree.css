@@ -1,0 +1,157 @@
+/* TreeSelect — sections → groups → items, with tri-state checkboxes that roll up, ticked / total
+   counts and a warning on rows flagged `warn`. */
+@layer vessel {
+  .vsl-tree-select {
+    box-sizing: border-box;
+    border-radius: calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    background: var(--vsl-s2);
+    padding: calc(6px * var(--vsl-scale, 1));
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-family: var(--vsl-font-ui);
+  }
+  .vsl-tree-select__group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .vsl-tree-select__row {
+    min-height: calc(40px * var(--vsl-scale, 1));
+    box-sizing: border-box;
+    border-radius: calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    padding-inline: calc(10px * var(--vsl-scale, 1));
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--vsl-scale, 1));
+    cursor: pointer;
+  }
+  .vsl-tree-select__row[data-depth="1"] {
+    padding-inline-start: calc(36px * var(--vsl-scale, 1));
+  }
+  .vsl-tree-select__row[data-depth="2"] {
+    padding-inline-start: calc(62px * var(--vsl-scale, 1));
+  }
+  .vsl-tree-select__row:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: -2px;
+  }
+  .vsl-tree-select[data-disabled] {
+    opacity: 0.45;
+  }
+  .vsl-tree-select__row[data-disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  @media (hover: hover) {
+    .vsl-tree-select__row:not([data-disabled]):hover {
+      background: var(--vsl-s3);
+    }
+  }
+  .vsl-tree-select__chevron {
+    width: calc(20px * var(--vsl-scale, 1));
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: var(--vsl-on-var);
+    transform: rotate(calc(-90deg * var(--vsl-dir, 1)));
+    transition: transform 0.36s var(--vsl-sp-fast);
+  }
+  .vsl-tree-select__row[data-open] .vsl-tree-select__chevron {
+    transform: none;
+  }
+  .vsl-tree-select__chevron-icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+  }
+  .vsl-tree-select__spacer {
+    width: calc(20px * var(--vsl-scale, 1));
+    flex: none;
+  }
+  .vsl-tree-select__box {
+    width: calc(22px * var(--vsl-scale, 1));
+    height: calc(22px * var(--vsl-scale, 1));
+    flex: none;
+    box-sizing: border-box;
+    border-radius: calc(6px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    display: grid;
+    place-items: center;
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--vsl-on-var);
+    color: var(--vsl-on-primary);
+    transition: background-color 0.15s var(--vsl-fx);
+  }
+  .vsl-tree-select__box[data-checked] {
+    background: var(--vsl-primary);
+    box-shadow: none;
+  }
+  .vsl-tree-select__box-icon {
+    width: calc(17px * var(--vsl-scale, 1));
+    height: calc(17px * var(--vsl-scale, 1));
+  }
+  .vsl-tree-select__icon {
+    width: calc(19px * var(--vsl-scale, 1));
+    height: calc(19px * var(--vsl-scale, 1));
+    color: var(--vsl-on-var);
+  }
+  .vsl-tree-select__meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .vsl-tree-select__name {
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 700;
+    color: var(--vsl-on);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: calc(4px * var(--vsl-scale, 1));
+  }
+  .vsl-tree-select__row[data-leaf] .vsl-tree-select__name {
+    font-weight: 500;
+    color: var(--vsl-on-var);
+  }
+  .vsl-tree-select__row[data-leaf][data-checked] .vsl-tree-select__name {
+    color: var(--vsl-on);
+  }
+  .vsl-tree-select__warn-icon {
+    width: calc(15px * var(--vsl-scale, 1));
+    height: calc(15px * var(--vsl-scale, 1));
+    color: var(--vsl-warn);
+  }
+  .vsl-tree-select__path {
+    font-family: var(--vsl-font-mono);
+    font-size: calc(11px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    color: var(--vsl-on-var);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vsl-tree-select__count {
+    font-family: var(--vsl-font-mono);
+    font-size: calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    color: var(--vsl-on-var);
+  }
+  .vsl-tree-select__value {
+    flex: none;
+    font-family: var(--vsl-font-mono);
+    font-size: calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 700;
+    color: var(--vsl-on);
+  }
+  .vsl-tree-select__value[data-crit] {
+    color: var(--vsl-crit);
+  }
+  @media (forced-colors: active) {
+    .vsl-tree-select__box {
+      border: 2px solid ButtonText;
+    }
+    .vsl-tree-select__box[data-checked] {
+      background: Highlight;
+    }
+  }
+}

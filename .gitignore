@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-native/
+web-build/
+.expo/
+.turbo/
+coverage/
+*.log
+.DS_Store

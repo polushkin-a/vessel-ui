@@ -1,0 +1,19 @@
+/* Icon — a 24×24 SVG glyph. Zero specificity: a component's own element class (.vsl-button__icon) sizes it. */
+@layer vessel {
+  :where(.vsl-icon) {
+    display: block;
+    flex-shrink: 0;
+    width: var(--vsl-icon-size, calc(24px * var(--vsl-scale, 1)));
+    height: var(--vsl-icon-size, calc(24px * var(--vsl-scale, 1)));
+  }
+  /* An element of the app's own: centred, and a picture fills the box. */
+  :where(span.vsl-icon) {
+    display: grid;
+    place-items: center;
+  }
+  :where(span.vsl-icon > svg, span.vsl-icon > img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

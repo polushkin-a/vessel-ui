@@ -1,0 +1,201 @@
+/* PathField — a 44px path pill (folder glyph + path) and a Browse square; a folder can be dropped on it.
+   DropArea — a 150px dashed zone for a dropped folder / archive; its state drives the border and the tint. */
+@layer vessel {
+  .vsl-path-field {
+    display: flex;
+    flex-direction: column;
+    gap: calc(7px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
+  }
+  .vsl-path-field__row {
+    display: flex;
+    gap: calc(8px * var(--vsl-scale, 1));
+  }
+  .vsl-path-field__pill {
+    flex: 1;
+    min-width: 0;
+    height: var(--vsl-field-height, calc(44px * var(--vsl-scale, 1)));
+    box-sizing: border-box;
+    border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--vsl-scale, 1));
+    padding-inline: calc(12px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
+    background: var(--vsl-field-bg, var(--vsl-s2));
+    box-shadow: inset 0 0 0 1px var(--vsl-field-edge, var(--vsl-edge));
+    color: var(--vsl-on-var);
+  }
+  .vsl-path-field__pill[data-invalid] {
+    box-shadow: inset 0 0 0 2px var(--vsl-crit);
+    color: var(--vsl-crit);
+  }
+  .vsl-path-field__pill[data-over] {
+    background: var(--vsl-pc);
+    border: 1.5px dashed var(--vsl-primary);
+    box-shadow: none;
+  }
+  .vsl-path-field__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+  }
+  .vsl-path-field__text {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--vsl-font-ui);
+    font-size: calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    color: var(--vsl-on-var);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vsl-path-field__text[data-set] {
+    font-family: var(--vsl-font-mono);
+    font-size: calc(12.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    color: var(--vsl-on);
+  }
+  .vsl-path-field__browse {
+    width: calc(44px * var(--vsl-scale, 1));
+    height: var(--vsl-field-height, calc(44px * var(--vsl-scale, 1)));
+    flex: none;
+    border: none;
+    border-radius: var(--vsl-field-radius, calc(14px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-s3);
+    color: var(--vsl-on);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .vsl-path-field__browse:disabled {
+    cursor: default;
+  }
+  .vsl-path-field__browse:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .vsl-path-field__browse:not(:disabled):hover {
+      background: var(--vsl-primary);
+      color: var(--vsl-on-primary);
+    }
+  }
+  .vsl-path-field__browse-icon {
+    width: calc(21px * var(--vsl-scale, 1));
+    height: calc(21px * var(--vsl-scale, 1));
+  }
+  .vsl-path-field[data-disabled] {
+    opacity: 0.45;
+  }
+
+  .vsl-drop-area {
+    --_bd: var(--vsl-outline);
+    --_icon: var(--vsl-on-var);
+    height: var(--vsl-drop-area-height, calc(150px * var(--vsl-scale, 1)));
+    box-sizing: border-box;
+    border-radius: var(--vsl-drop-area-radius, calc(22px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    padding: 0 calc(20px * var(--vsl-scale, 1));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(6px * var(--vsl-scale, 1));
+    text-align: center;
+    cursor: pointer;
+    color: var(--vsl-on);
+    background: var(--vsl-drop-area-bg, transparent);
+    border: 2px dashed var(--_bd);
+    position: relative;
+    transition:
+      background-color 0.15s var(--vsl-fx),
+      border-color 0.15s var(--vsl-fx),
+      transform 0.15s var(--vsl-sp-fast);
+    font-family: var(--vsl-font-ui);
+  }
+  .vsl-drop-area[data-state="over"] {
+    --_bd: var(--vsl-primary);
+    --_icon: var(--vsl-on-pc);
+    color: var(--vsl-on-pc);
+    background: var(--vsl-pc);
+    transform: scale(1.02);
+  }
+  .vsl-drop-area[data-state="success"] {
+    --_bd: var(--vsl-ok);
+    --_icon: var(--vsl-ok);
+    background: var(--vsl-ok-c);
+  }
+  .vsl-drop-area[data-state="error"] {
+    --_bd: var(--vsl-crit);
+    --_icon: var(--vsl-crit);
+    background: var(--vsl-crit-c);
+  }
+  /* The zone's button: its box is the title, its press target the whole zone. */
+  .vsl-drop-area__action {
+    outline: none;
+    cursor: inherit;
+  }
+  .vsl-drop-area__action::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .vsl-drop-area:has(.vsl-drop-area__action:focus-visible) {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  .vsl-drop-area[data-state="disabled"] {
+    cursor: default;
+    opacity: 0.4;
+  }
+  .vsl-drop-area__icon {
+    width: calc(30px * var(--vsl-scale, 1));
+    height: calc(30px * var(--vsl-scale, 1));
+    color: var(--_icon);
+  }
+  .vsl-drop-area[data-state="over"] .vsl-drop-area__icon {
+    width: calc(32px * var(--vsl-scale, 1));
+    height: calc(32px * var(--vsl-scale, 1));
+  }
+  .vsl-drop-area__title {
+    font-size: calc(14.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    font-weight: 700;
+  }
+  .vsl-drop-area[data-state="uploading"] .vsl-drop-area__title {
+    font-size: calc(13.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+  }
+  .vsl-drop-area__sub {
+    font-size: calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1));
+    color: var(--vsl-on-var);
+  }
+  .vsl-drop-area[data-state="over"] .vsl-drop-area__sub {
+    color: inherit;
+  }
+  .vsl-drop-area__sub[data-mono] {
+    font-family: var(--vsl-font-mono);
+  }
+  .vsl-drop-area__browse {
+    color: var(--vsl-primary);
+    font-weight: 700;
+  }
+  .vsl-drop-area__bar {
+    width: 100%;
+    height: calc(6px * var(--vsl-scale, 1));
+    border-radius: calc(3px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    background: var(--vsl-track);
+    overflow: hidden;
+    margin-top: calc(6px * var(--vsl-scale, 1));
+  }
+  .vsl-drop-area__fill {
+    height: 100%;
+    width: var(--_pct);
+    border-radius: calc(3px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    background: var(--vsl-primary);
+  }
+  @media (forced-colors: active) {
+    .vsl-drop-area {
+      border-color: CanvasText;
+    }
+    .vsl-drop-area__fill {
+      background: Highlight;
+    }
+  }
+}

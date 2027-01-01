@@ -1,0 +1,80 @@
+/* MultiSelect — an --vsl-s2 card with a "Select all" header row and checkbox item rows. */
+@layer vessel {
+  .vsl-multi-select {
+    border-radius: var(--vsl-multi-select-radius, calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-field-bg, var(--vsl-s2));
+    padding: calc(4px * var(--vsl-scale, 1)) 0;
+    font-family: var(--vsl-font-ui);
+  }
+  .vsl-multi-select__row {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: calc(52px * var(--vsl-scale, 1));
+    display: flex;
+    align-items: center;
+    gap: calc(12px * var(--vsl-scale, 1));
+    padding: 0 calc(14px * var(--vsl-scale, 1));
+    cursor: pointer;
+    outline: none;
+  }
+  .vsl-multi-select__row:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--vsl-primary);
+  }
+  .vsl-multi-select__row:disabled {
+    cursor: default;
+  }
+  .vsl-multi-select[data-disabled],
+  .vsl-multi-select:not([data-disabled]) .vsl-multi-select__row:disabled {
+    opacity: 0.45;
+  }
+  .vsl-multi-select__row[data-all] {
+    min-height: calc(44px * var(--vsl-scale, 1));
+    box-shadow: inset 0 -1px 0 var(--vsl-outline);
+  }
+  @media (hover: hover) {
+    .vsl-multi-select__row:not([data-all], :disabled):hover {
+      background: var(--vsl-s3);
+    }
+  }
+  .vsl-multi-select__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+    color: var(--vsl-on-var);
+  }
+  .vsl-multi-select__meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .vsl-multi-select__name,
+  .vsl-multi-select__sub {
+    display: block;
+  }
+  .vsl-multi-select__name {
+    font-size: var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 600;
+    color: var(--vsl-on);
+  }
+  .vsl-multi-select__sub {
+    font-size: var(--vsl-hint-font-size, calc(11.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
+  }
+  .vsl-multi-select__all {
+    font-size: var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+    color: var(--vsl-on);
+  }
+  .vsl-multi-select__count {
+    margin-inline-start: auto;
+    font-family: var(--vsl-font-mono);
+    font-size: var(--vsl-helper-font-size, calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
+  }
+  @media (forced-colors: active) {
+    .vsl-multi-select {
+      border: 1px solid CanvasText;
+    }
+    .vsl-multi-select__row:focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}

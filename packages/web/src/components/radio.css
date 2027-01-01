@@ -1,0 +1,115 @@
+/* RadioGroup — 22px rings whose dot springs 0 → 1 on select; a column, a wrapping row, or cards. */
+@layer vessel {
+  .vsl-radio-group {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    gap: calc(4px * var(--vsl-scale, 1));
+    font-family: var(--vsl-font-ui);
+  }
+  .vsl-radio-group[data-layout="row"] {
+    flex-direction: row;
+    gap: calc(16px * var(--vsl-scale, 1));
+  }
+  .vsl-radio-group[data-layout="cards"] {
+    gap: calc(8px * var(--vsl-scale, 1));
+  }
+  .vsl-radio-group__option {
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--vsl-scale, 1));
+    text-align: start;
+    box-sizing: border-box;
+    padding: calc(4px * var(--vsl-scale, 1)) 0;
+    font-family: var(--vsl-font-ui);
+    transition: box-shadow 0.15s var(--vsl-fx);
+  }
+  .vsl-radio-group__option:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  .vsl-radio-group__option:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .vsl-radio-group[data-layout="cards"] .vsl-radio-group__option {
+    background: var(--vsl-field-bg, var(--vsl-s2));
+    gap: calc(12px * var(--vsl-scale, 1));
+    width: 100%;
+    min-height: calc(56px * var(--vsl-scale, 1));
+    border-radius: var(--vsl-radio-radius, calc(16px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    padding-block: calc(8px * var(--vsl-scale, 1));
+    padding-inline: calc(12px * var(--vsl-scale, 1)) calc(14px * var(--vsl-scale, 1));
+  }
+  .vsl-radio-group[data-layout="cards"] .vsl-radio-group__option[data-selected] {
+    box-shadow: 0 0 0 2px var(--vsl-primary);
+    outline-offset: 4px;
+  }
+  @media (hover: hover) {
+    .vsl-radio-group[data-layout="cards"] .vsl-radio-group__option:not(:disabled):hover {
+      background: var(--vsl-s3);
+    }
+    .vsl-radio-group:not([data-layout="cards"])
+      .vsl-radio-group__option:not([data-selected], :disabled):hover
+      .vsl-radio-group__ring {
+      background: var(--vsl-s3);
+    }
+  }
+  .vsl-radio-group__ring {
+    width: var(--vsl-radio-size, calc(22px * var(--vsl-scale, 1)));
+    height: var(--vsl-radio-size, calc(22px * var(--vsl-scale, 1)));
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 2px var(--vsl-on-var);
+  }
+  .vsl-radio-group__option[data-selected] .vsl-radio-group__ring {
+    box-shadow: inset 0 0 0 2px var(--vsl-primary);
+  }
+  .vsl-radio-group__dot {
+    width: 45%;
+    height: 45%;
+    border-radius: 50%;
+    background: var(--vsl-primary);
+    transform: scale(0);
+    transition: transform 0.23s var(--vsl-sp-fast);
+  }
+  .vsl-radio-group__option[data-selected] .vsl-radio-group__dot {
+    transform: scale(1);
+  }
+  .vsl-radio-group__label {
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on);
+  }
+  .vsl-radio-group__meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .vsl-radio-group__name,
+  .vsl-radio-group__sub {
+    display: block;
+  }
+  .vsl-radio-group__name {
+    font-size: var(--vsl-field-font-size, calc(14px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+    color: var(--vsl-on);
+  }
+  .vsl-radio-group__sub {
+    font-size: var(--vsl-helper-font-size, calc(12px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
+  }
+  @media (forced-colors: active) {
+    .vsl-radio-group__ring {
+      border: 2px solid ButtonText;
+    }
+    .vsl-radio-group__dot {
+      background: Highlight;
+    }
+  }
+}

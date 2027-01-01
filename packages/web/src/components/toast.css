@@ -1,0 +1,151 @@
+/* Toast — an --vsl-s3 card bordered by level: icon chip, title + text, an action, close, and a progress bar. */
+@layer vessel {
+  .vsl-toast {
+    --_c: var(--vsl-primary);
+    --_chip-bg: var(--vsl-pc);
+    --_chip-fg: var(--vsl-on-pc);
+    width: var(--vsl-toast-width, calc(340px * var(--vsl-scale, 1)));
+    max-width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--vsl-toast-radius, calc(20px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--vsl-toast-bg, var(--vsl-s3));
+    border: 1.5px solid var(--_c);
+    box-shadow: var(--vsl-toast-shadow, 0 12px 32px rgba(0, 0, 0, 0.22));
+    overflow: hidden;
+  }
+  .vsl-toast[data-tone="ok"] {
+    --_c: var(--vsl-ok);
+    --_chip-bg: var(--vsl-ok-c);
+    --_chip-fg: var(--vsl-ok);
+  }
+  .vsl-toast[data-tone="warn"] {
+    --_c: var(--vsl-warn);
+    --_chip-bg: var(--vsl-warn-c);
+    --_chip-fg: var(--vsl-warn);
+  }
+  .vsl-toast[data-tone="crit"] {
+    --_c: var(--vsl-crit);
+    --_chip-bg: var(--vsl-crit-c);
+    --_chip-fg: var(--vsl-crit);
+  }
+  .vsl-toast__body {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(12px * var(--vsl-scale, 1));
+    padding-block: calc(12px * var(--vsl-scale, 1)) calc(10px * var(--vsl-scale, 1));
+    padding-inline: calc(12px * var(--vsl-scale, 1)) calc(8px * var(--vsl-scale, 1));
+  }
+  .vsl-toast__chip {
+    width: calc(34px * var(--vsl-scale, 1));
+    height: calc(34px * var(--vsl-scale, 1));
+    flex: none;
+    border-radius: var(--vsl-toast-chip-radius, calc(12px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1)));
+    background: var(--_chip-bg);
+    color: var(--_chip-fg);
+    display: grid;
+    place-items: center;
+  }
+  .vsl-toast__icon {
+    width: calc(20px * var(--vsl-scale, 1));
+    height: calc(20px * var(--vsl-scale, 1));
+  }
+  /* The words and the action beside them, or under them when they would get no room. */
+  .vsl-toast__main {
+    flex: 1;
+    min-width: 0;
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(4px * var(--vsl-scale, 1)) calc(12px * var(--vsl-scale, 1));
+  }
+  .vsl-toast__meta {
+    flex: 1 1 calc(140px * var(--vsl-scale, 1));
+    min-width: 0;
+    align-self: flex-start;
+    padding-top: 1px;
+    overflow-wrap: anywhere;
+  }
+  .vsl-toast__title {
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-toast-title-font-size, calc(14.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--vsl-on);
+  }
+  .vsl-toast__text {
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-toast-font-size, calc(12.5px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    color: var(--vsl-on-var);
+    line-height: 1.4;
+    margin-top: calc(2px * var(--vsl-scale, 1));
+  }
+  .vsl-toast__action {
+    min-height: calc(30px * var(--vsl-scale, 1));
+    border: none;
+    background: transparent;
+    padding: 0 calc(10px * var(--vsl-scale, 1));
+    border-radius: calc(15px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    font-family: var(--vsl-font-ui);
+    font-size: var(--vsl-toast-action-font-size, calc(13px * var(--vsl-scale, 1) * var(--vsl-font-scale, 1)));
+    font-weight: 700;
+    color: var(--vsl-primary);
+    cursor: pointer;
+  }
+  .vsl-toast__close {
+    width: calc(30px * var(--vsl-scale, 1));
+    height: calc(30px * var(--vsl-scale, 1));
+    flex: none;
+    border: none;
+    background: transparent;
+    border-radius: calc(50% * var(--vsl-radius-scale, 1));
+    color: var(--vsl-on-var);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .vsl-toast__action:focus-visible,
+  .vsl-toast__close:focus-visible {
+    outline: var(--vsl-focus-ring, 2px solid var(--vsl-primary));
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .vsl-toast__action:hover {
+      background: var(--vsl-s2);
+    }
+    .vsl-toast__close:hover {
+      color: var(--vsl-on);
+      background: var(--vsl-s2);
+    }
+  }
+  .vsl-toast__close-icon {
+    width: calc(18px * var(--vsl-scale, 1));
+    height: calc(18px * var(--vsl-scale, 1));
+  }
+  .vsl-toast__track {
+    height: calc(3px * var(--vsl-scale, 1));
+    margin: 0 calc(14px * var(--vsl-scale, 1)) calc(10px * var(--vsl-scale, 1));
+    border-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    background: var(--vsl-track);
+    overflow: hidden;
+  }
+  .vsl-toast__bar {
+    height: calc(3px * var(--vsl-scale, 1));
+    width: var(--_pct, 100%);
+    border-radius: calc(2px * var(--vsl-scale, 1) * var(--vsl-radius-scale, 1));
+    background: var(--_c);
+    transform-origin: calc(50% - 50% * var(--vsl-dir, 1));
+  }
+  .vsl-toast__bar[data-auto] {
+    width: 100%;
+    animation: vslToastBar var(--_dur, 5s) linear forwards;
+  }
+  .vsl-toast[data-paused] .vsl-toast__bar {
+    animation-play-state: paused;
+  }
+  @media (forced-colors: active) {
+    .vsl-toast__bar {
+      background: Highlight;
+    }
+  }
+}

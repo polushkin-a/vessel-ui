@@ -1,0 +1,53 @@
+name: Release
+
+# Publishes the packages to npm, by hand only: CONTRIBUTING.md, "Release". Without "publish" it shows what would go out.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to npm (off, it only shows what would go out)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Everything a pull request goes through: types, lint, tests, axe, gestures, the demo for a phone.
+  check:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The environment each package names in its trusted publisher on npm. It may ask for a reviewer.
+    environment: npm
+    permissions:
+      contents: write # the tag and the GitHub release
+      id-token: write # signing in to npm without a token (a trusted publisher), and the provenance statement
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run build && npm run build:check
+      - name: What would go out
+        run: node scripts/publish-packages.mjs
+      - name: Publish
+        if: inputs.publish
+        run: node scripts/publish-packages.mjs --publish --notes "$RUNNER_TEMP/notes.md"
+      - name: GitHub release
+        if: inputs.publish
+        run: |
+          version="$(node -p "require('./packages/core/package.json').version")"
+          case "$version" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release view "v$version" > /dev/null 2>&1 ||
+            gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md" $pre
+        env:
+          GH_TOKEN: ${{ github.token }}
