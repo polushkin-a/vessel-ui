@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The React Native grid under a real mouse, with the real gesture-handler and reanimated: the unit tests play its
-// gestures through stand-ins, which can't tell that a drag breaks off. And the long tables. In the exported demo, in
-// Chromium.
+// gestures through stand-ins, which can't tell that a drag breaks off. And the long tables, and the way
+// back to the docs site. In the exported demo, in Chromium.
 //
 //   DEMO_BASE_URL=/demo npm run pages:build && node scripts/visual/native-gestures.mjs [apps/docs/dist]
 //
@@ -107,12 +107,40 @@ async function lines(title) {
   await page.close()
 }
 
+/** From the site to the demo by its link, and back by the demo's own links. */
+async function back(title) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  page.setDefaultTimeout(8000)
+  try {
+    for (const [link, at, heading] of [
+      ['Playground', '/#/#playground', 'Customize everything'],
+      ['Docs', '/#/docs/getting-started', 'Getting started'],
+    ]) {
+      await page.goto(`${site.url}/`)
+      await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Demo' }).click()
+      await page.getByRole('navigation').getByRole('link', { name: link, exact: true }).click()
+      const head = page.getByRole('heading', { name: heading, exact: true })
+      await head.waitFor()
+      assert.equal(page.url(), site.url + at)
+      await page.waitForTimeout(300)
+      const { y } = await head.boundingBox()
+      assert.ok(y > 0 && y < 500, `${heading} is in sight: ${y}`)
+    }
+    console.log(`ok    ${title}`)
+  } catch (e) {
+    failed++
+    console.log(`FAIL  ${title}\n      ${(e.message ?? e).replaceAll('\n', '\n      ')}`)
+  }
+  await page.close()
+}
+
 try {
   const way = { name: /^Play/, over: /^Alerts/ }
   await Promise.all([
     carry('a tile goes over the next one, not under it', { ...way, steps: 12, pause: 40 }),
     carry('a tile keeps up with a fast mouse', { ...way, steps: 3, pause: 0 }),
     lines('a long table draws the rows in sight, and Tab goes from one to the next'),
+    back('the demo leads back to the docs and the playground'),
   ])
 } finally {
   await browser.close()
